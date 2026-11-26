@@ -1,0 +1,15 @@
+DELIMITER $$
+
+CREATE FUNCTION nome_funcao(parametro TIPO)
+RETURN TIPO_DE_RETORNO
+DETERMISNISTIC
+BEGIN
+    -- processamento 
+    RETURN valor;
+END $$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE FUNCTION
