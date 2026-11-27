@@ -91,9 +91,6 @@ END $$
 DELIMITER ;
 
 
--- ----------------------------------------------------------
-
-
 -- 7. Trigger AFTER UPDATE de preço
 
 CREATE TRIGGER TRG_ESTOQUE_CONTINUAR_UPDATE
@@ -110,7 +107,17 @@ DELIMITER ;
 
 -- 8. Trigger BEFORE UPDATE impedindo estoque negativo
 
+CREATE TRIGGER TR_BEFORE_UPDATE
+BEFORE UPDATE ON ESTOQUE
+FOR EACH ROW
+BEGIN
+    IF NEW.QUANTIDADE < 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'ESTOQUE NÃO PODE FICAR NEGATIVO';
+    END IF;
+END $$
 
+DELIMITER ;
 
 -- 9. Criar log_exclusao_produto
 CREATE TABLE LOG_EXCLUSAO_DE_PRODUTOS
@@ -139,6 +146,7 @@ DELIMITER ;
 -- 12. Demonstrar histórico gerado automaticamente
 
 -- 13. SHOW TRIGGERS
+SHOW TRIGGERS;
 
 -- 14. SHOW CREATE TRIGGER
 
