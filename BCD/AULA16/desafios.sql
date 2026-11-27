@@ -1,0 +1,186 @@
+-- Active: 1794486064786@@127.0.0.1@3308@smartcoffee_procedures_vanessa
+
+USE smartcoffee_functions_triggers;
+
+-- ATIVIDADE AMPLIADA - AULAS 14 E 15
+-- Aluno: Vanessa Queiroz da Silva
+-- Turma: 2DEVIS
+
+-- 1. Function calcular_total_item
+DELIMITER $$
+CREATE FUNCTION calcular_totalidade_de_item (p_preco DECIMAL(10,2), p_quantidade INT)
+RETURNS DECIMAL(10,2)
+DETERMINISTIC
+BEGIN
+    RETURN p_preco * p_quantidade;
+END $$
+DELIMITER;
+
+-- 2. Function classificar_fidelidade
+
+DELIMITER $$
+CREATE FUNCTION classificação_de_fidelidade(p_pontos INT)
+RETURNS varchar(20)
+DETERMINISTIC
+BEGIN
+    IF p_pontos >= 500 THEN
+        RETURN 'OURO';
+    ELSEIF p_pontos >= 200 THEN
+        RETURN 'PRATA';
+    ELSE
+        RETURN 'BRONZE';
+    END IF;
+END $$
+DELIMITER ;
+
+-- 3. Function calcular_desconto
+
+DELIMITER $$
+CREATE FUNCTION calcular_os_descontos (
+    p_valor DECIMAL(10,2), 
+    p_pontos INT)
+RETURNS DECIMAL(10,2) DETERMINISTIC
+BEGIN
+    DECLARE v_percentual DECIMAL (5,2);
+    IF p_pontos >= 500 THEN
+        SET v_percentual = 0.10;
+    ELSEIF p_pontos >= 200 THEN
+        SET v_percentual = 0.05;
+    ELSE
+        SET v_percentual = 0;
+    END IF;
+    RETURN p_valor * v_percentual;
+END $$
+DELIMITER ;
+
+-- 4. Function situacao_estoque
+DELIMITER $$
+CREATE FUNCTION situacao_do_estoque (p_quantidade INT) 
+RETURNS INT 
+DETERMINISTIC 
+BEGIN 
+    RETURN p_quantidade;
+END $$
+DELIMITER ;
+
+
+-- 5. Testar todas em SELECT
+SELECT preco, quantidade
+FROM 
+
+SELECT
+
+SELECT
+
+SELECT
+
+-- 6. Criar auditoria_preco
+DELIMITER $$
+CREATE FUNCTION auditoria_preco (p_preco DECIMAL(10,2))
+RETURNS VARCHAR(30)
+DETERMINISTIC
+BEGIN
+    IF p_preco <= 10.00 THEN
+        RETURN 'PREÇO ECONÔMICO';
+    ELSEIF p_preco <= 15.00 THEN
+        RETURN 'PREÇO PADRÃO';
+    ELSE
+        RETURN 'PREÇO PREMIUM';
+    END IF;
+END $$
+DELIMITER ;
+
+-- EXEMPLO KEYNAN
+SELECT ID_PRODUTO, SITUAÇÃO ESTOQUE(QUANTIDADE) AS SITUAÇÃO_ESTOQUE FROM ESTOQUE;
+
+-- EXEMPLO GABRIEL
+SELECT E.ID_PRODUTO, P.NOME AS PRODUTO, E.QUANTIDADE, SITUACAO_ESTOQUE(E.QUANTIDADE) AS STATUS_ESTOQUE FROM ESTOQUE AS E 
+INNER JOIN PRODUTO P 
+ON E.ID_PRODUTO = P.ID_PRODUTO
+ORDER BY ID_PRODUTO;
+
+-- TRIGGERS
+-- TRIGGER É UMA ROTINA ASSOCIADA A UMA TABELA QUE É EXECUTADA AUTOMATICAMENTE QUANDO OCORRE UM INSERT, UPDATE, DELETE
+-- APLICAÇÕES NO DIA-A-DIA
+-- AUDITORIA: REGISTRAR PRECO ANTIGO E NOVO SEMPRE QUE UM PRODUTO MUDA
+-- SEGURANÇA: REGISTRAR EXCLUSÕES IMPORTANTES
+-- ESTOQUE: IMPEDIR QUANTIDADE NEGATIVA
+-- HOSPITAL: REGISTRAR ALTERAÇÕES EM DADOS CRITICOS
+-- FINANCEIRA: CRIAR HISTÓRICO DE MUDANÇA DE STATUS DE PAGAMENTO
+
+-- EX 1: AUDITORIA DE PRECO
+CREATE TABLE AUDITORIA_DE_PRECO (
+    ID_AUDITORIA INT AUTO_INCREMENT,
+    ID_PRODUTO INT NOT NULL,
+    PPRECO_ANTERIOR DECIMAL(10,2),
+    PRECO_NOVO DECIMAL(10,2),
+    ALTERADO_EM DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT PK_ID_AUDITORIA PRIMARY KEY (ID_AUDITORIA),
+    CONSTRAINT FK_PRODUTO FOREIGN KEY (ID_PRODUTO) REFERENCES PRODUTO
+    (ID_PRODUTO)
+);
+DELIMITER $$
+CREATE TRIGGER TRG_PRODUTO_PRECO_UPDATE
+AFTER UPDATE ON PRODUTO
+FOR EACH ROW
+BEGIN
+    IF OLD.PRECO <> NEW.PRECO THEN
+    INSERT INTO AUDITORIA_PRECO (ID_PRODUTO, PRECO_ANTERIOR, PRECO_NOVO)
+    VALUES (NEW.ID_PRODUTO, OLD.PRECO, NEW.PRECO);
+    END IF ;
+END $$
+
+DELIMITER ;
+
+SELECT ID_PRODUTO, NOME, PRECO FROM PRODUTO
+WHERE ID_PRODUTO = 1;
+
+UPDATE PRODUTO
+SET PRECO = 10.50
+WHERE ID_PRODUTO = 1;
+
+SELECT * FROM AUDITORIA_PRECO
+ORDER BY ID_AUDITORIA DESC;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- 7. Trigger AFTER UPDATE de preço
+
+-- 8. Trigger BEFORE UPDATE impedindo estoque negativo
+
+-- 9. Criar log_exclusao_produto
+
+-- 10. Trigger AFTER DELETE
+
+-- 11. Demonstrar operação bloqueada
+
+-- 12. Demonstrar histórico gerado automaticamente
+
+-- 13. SHOW TRIGGERS
+
+-- 14. SHOW CREATE TRIGGER
+
+-- 15. Explique: Function x Procedure x View x Trigger
+-- 16. Cite 3 regras em que CHECK/UNIQUE/FK seriam melhores que Trigger
+-- DESAFIO: crie uma automação própria e justifique a escolha do recurso.
