@@ -1,38 +1,46 @@
+
 const fs = require('node:fs');
+
 const path = require('node:path');
 
 const lista = path.join(__dirname, 'maquinas.json');
-//Trecho base para carregamento do array join  
-function carregarDados() {
-    if (!fs.existsSync(lista)) return[];
+
+function carregarDados(){
+    if (!fs.existsSync(lista)) return [];
     const texto = fs.readFileSync(lista, 'utf-8');
-    if(!texto.trim()) return [];
+    if (!texto.trim()) return [];
     return JSON.parse(texto);
 }
-function salvarMaquinas(maquinas) {
+
+// Função que recebe a lista atualizada e substitui o arquivo "maquinas.json"
+function salvarMaquinas(maquinas){
     fs.writeFileSync(lista, JSON.stringify(maquinas, null, 2), 'utf-8');
 }
-//trecho de atualização (update) 
-function atualizarStatus (id, novoStatus) {
+
+// Busca uma maquina pelo id e troca o status dela para novoStatus
+function atualizarStatus(id, novoStatus) {
     const maquinas = carregarDados();
-
     const maquina = maquinas.find((m) => m.id === id);
-    // diferença entre maquina e maquinas.
 
+    // Se nenhuma maquina com esse ID for encontrada ela exibe aviso e encerra
     if (!maquina) {
-        console.warn(`[AVISO] Maquina com ID ${id} nao foi encontrada`);
+        console.warn(`[aviso] maquina com id ${id} não foi encontrada`);
         return false;
     }
-    const statusAnterior = maquina.status;
-    maquina.status = novoStatus; //faz a alteração em memória
 
-    salvarMaquinas(maquinas)
-    console.log(`[SUCESSO] Maquina ID ${id} alterada: '${statusAnterior}' -> '${novoStatus}'`);
-    return true;
+    // Guarda o status antigo em uma variável
+    const statusAnterior = maquina.status;
+    
+    // Altera o status encontrado diretamente na memoria
+    maquina.status = novoStatus;
+    salvarMaquinas(maquinas);
+    
+    console.log(`[sucesso] Maquina ID ${id} alterada: '${statusAnterior}' -> '${novoStatus}'`);
+    return true; 
 }
 
-//Teste
-console.log("=== Teste exercício 6: Atualizar Status ===");
-atualizarStatus(2, "operacional"); //Atualiza a máquina ID 2
-atualizarStatus(999, "operacional"); //Testa um ID não existente
 
+console.log("=== Teste exercicio 6: Atualizar Status ===");
+
+atualizarStatus(2, "operacional");
+atualizarStatus(999, "operacional");
